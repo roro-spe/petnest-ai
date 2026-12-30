@@ -1,0 +1,9 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+petnest:
+  iot:
+    amqp:
+      desktop-allowed-queue: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_QUEUE:}
+      desktop-allowed-url: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_URL:}
+      desktop-allowed-device: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_DEVICE:}

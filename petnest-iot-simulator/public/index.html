@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>房间设备模拟器</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="/mark.svg" alt="" width="40" height="40"><span>Room Simulator<small>环境遥测</small></span></div>
+    <span id="mode" class="badge">本地模拟</span>
+  </header>
+  <main>
+    <header class="intro">
+      <div><h1>房间设备模拟器</h1><p>独立控制各房间的温湿度场景，观察采样趋势与接收回执。</p></div>
+      <div class="actions"><button id="reset" class="quiet">重置</button><button id="stop-all">全部停报</button><button id="start-all" class="primary">全部启动</button></div>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section aria-label="设备概览"><div id="devices" class="device-grid"></div></section>
+    <div class="layout">
+      <section class="panel" aria-labelledby="chart-title">
+        <div class="panel-head"><div><h2 id="chart-title">采样趋势</h2><p id="chart-caption">选择设备查看数据</p></div>
+          <fieldset class="segments"><legend class="sr">趋势指标</legend><label><input name="metric" type="radio" value="temperature" checked>温度</label><label><input name="metric" type="radio" value="humidity">湿度</label></fieldset>
+        </div>
+        <div id="chart" class="chart"></div>
+        <div class="table-wrap">
+          <table><caption>最近采样</caption><thead><tr><th>时间</th><th>温度</th><th>湿度</th><th>发送状态</th></tr></thead><tbody id="samples"></tbody></table>
+        </div>
+      </section>
+      <aside>
+        <section class="panel" aria-labelledby="control-title">
+          <div class="panel-head"><div><h2 id="control-title">设备控制</h2><p id="control-caption">选择设备后操作</p></div><span id="device-status" class="badge">待命</span></div>
+          <form id="scenario-form">
+            <label>模拟场景<select id="scenario"><option value="normal">正常波动</option><option value="fixed">固定数值</option><option value="highTemperature">高温</option><option value="highHumidity">高湿</option><option value="recovery">恢复正常</option></select></label>
+            <div class="values" id="fixed-values" hidden><label>温度 °C<input id="fixed-temp" type="number" min="-40" max="85" step="0.01" value="26.5"></label><label>湿度 %RH<input id="fixed-hum" type="number" min="0" max="100" step="0.01" value="62"></label></div>
+            <button class="primary wide" type="submit">应用场景</button>
+          </form>
+          <form id="interval-form" class="compact"><label>采样间隔（秒）<input id="interval" type="number" min="1" max="60" step="0.001" required></label><button>保存</button></form>
+          <button id="toggle" class="wide">启动此设备</button>
+          <details><summary>手动采样</summary>
+            <form id="sample-form"><div class="values"><label>温度 °C<input id="sample-temp" type="number" min="-40" max="85" step="0.01" required value="24"></label><label>湿度 %RH<input id="sample-hum" type="number" min="0" max="100" step="0.01" required value="55"></label></div><button type="submit" class="wide">生成一组数据</button></form>
+          </details>
+        </section>
+        <section class="panel target" aria-labelledby="target-title"><div class="panel-head"><div><h2 id="target-title">PetNest 联调</h2><p id="target-caption">外发关闭</p></div><span id="target-status" class="badge">关闭</span></div>
+          <p id="target-note" class="target-note">配置测试目标后可启用发送。启动时默认关闭。</p>
+          <fieldset id="target-devices" class="target-devices"><legend>发送设备</legend></fieldset>
+          <div class="actions"><button id="target-test">检查连接</button><button id="target-toggle">启用发送</button></div>
+          <p id="receipt" class="receipt"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petnest.admin.AccountMapper">
+    <resultMap id="account" type="com.petnest.admin.AccountMapper$Account">
+        <constructor>
+            <idArg column="id" javaType="_long"/>
+            <arg column="username" javaType="string"/>
+            <arg column="password_hash" javaType="string"/>
+            <arg column="display_name" javaType="string"/>
+            <arg column="account_type" javaType="string"/>
+            <arg column="enabled" javaType="_boolean"/>
+        </constructor>
+    </resultMap>
+    <select id="findByUsername" resultMap="account">
+        SELECT id, username, password_hash, display_name, account_type, enabled
+        FROM pn_account
+        WHERE username = #{username}
+    </select>
+    <select id="findPermissions" resultType="string">
+        SELECT DISTINCT p.code
+        FROM pn_permission p
+        JOIN pn_role_permission rp ON rp.permission_id = p.id
+        JOIN pn_account_role ar ON ar.role_id = rp.role_id
+        WHERE ar.account_id = #{accountId}
+        ORDER BY p.code
+    </select>
+</mapper>
+

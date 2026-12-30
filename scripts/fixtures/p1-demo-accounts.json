@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "database": "petnest_demo",
+  "accounts": [
+    {
+      "type": "STAFF",
+      "username": "admin"
+    },
+    {
+      "type": "STAFF",
+      "username": "admin2"
+    },
+    {
+      "type": "OWNER",
+      "username": "user"
+    },
+    {
+      "type": "OWNER",
+      "username": "user2"
+    },
+    {
+      "type": "OWNER",
+      "username": "user3"
+    },
+    {
+      "type": "OWNER",
+      "username": "user4"
+    },
+    {
+      "type": "OWNER",
+      "username": "user5"
+    }
+  ]
+}

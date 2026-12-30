@@ -1,0 +1,58 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: petnest
+  profiles:
+    default: demo
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:petnest_demo}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+server:
+  port: ${SERVER_PORT:8080}
+petnest:
+  session:
+    namespace: ${PETNEST_SESSION_NAMESPACE:${SPRING_PROFILES_ACTIVE:demo}}
+  knowledge:
+    # 自建 RAG 默认本地检索；仅显式设为 vector 且非 demo 时才使用 Embeddings/Redis Vector。
+    retrieval: ${KNOWLEDGE_RETRIEVAL:local}
+  health:
+    expiry-reminder-days: ${HEALTH_EXPIRY_REMINDER_DAYS:30}
+  notification:
+    delivery:
+      max-attempts: ${NOTIFICATION_DELIVERY_MAX_ATTEMPTS:5}
+      retry-base-seconds: ${NOTIFICATION_DELIVERY_RETRY_BASE_SECONDS:60}
+    weixin:
+      enabled: ${WECHAT_SUBSCRIBE_ENABLED:false}
+      app-id: ${WECHAT_APP_ID:}
+      app-secret: ${WECHAT_APP_SECRET:}
+      template-id: ${WECHAT_SUBSCRIBE_TEMPLATE_ID:}
+      base-url: ${WECHAT_API_BASE_URL:https://api.weixin.qq.com}
+      timeout-ms: ${WECHAT_TIMEOUT_MS:3000}
+      state: ${WECHAT_SUBSCRIBE_STATE:developer}
+  iot:
+    offline-after-ms: ${IOT_OFFLINE_AFTER_MS:60000}
+    alert-freshness-ms: ${IOT_ALERT_FRESHNESS_MS:120000}
+    retention:
+      days: ${IOT_RETENTION_DAYS:90}
+      cron: ${IOT_RETENTION_CRON:0 30 3 * * *}
+      scheduling-enabled: ${IOT_RETENTION_SCHEDULING_ENABLED:true}
+    alert:
+      initial-delay-ms: ${IOT_ALERT_INITIAL_DELAY_MS:3000}
+      interval-ms: ${IOT_ALERT_INTERVAL_MS:5000}
+    simulator:
+      initial-delay-ms: ${IOT_SIMULATOR_INITIAL_DELAY_MS:3000}
+      interval-ms: ${IOT_SIMULATOR_INTERVAL_MS:20000}
+
+# User-selected compatible provider; credentials remain environment-only.
+AI_BASE_URL: https://api.deepseek.com
+AI_MODEL: deepseek-flash
+AI_KEY_ENV: DEEPSEEK_API_KEY

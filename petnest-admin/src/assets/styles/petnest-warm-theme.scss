@@ -1,0 +1,87 @@
+// PetNest 暖棕色主题变量
+// 基于设计图的暖色调宠物主题配色方案
+
+// ========== 核心品牌色 ==========
+$petnest-primary: #B8653A;        // 主品牌棕色
+$petnest-primary-light: #C9774D;  // 浅棕
+$petnest-primary-dark: #A35630;   // 深棕
+$petnest-primary-bg: #F5EBE3;     // 浅杏色背景
+
+// ========== 状态色 ==========
+$petnest-available: #52A56E;      // 可订 - 绿色
+$petnest-reserved: #E8A850;       // 已订 - 黄色
+$petnest-occupied: #B8653A;       // 在住 - 棕色
+$petnest-cleaning: #E8A850;       // 待清洁 - 橙黄
+$petnest-alert: #E85D3B;          // 告警 - 橙红
+
+// ========== 功能色 ==========
+$petnest-success: #52A56E;
+$petnest-warning: #E8A850;
+$petnest-danger: #E85D3B;
+$petnest-info: #8A7563;
+
+// ========== 中性色 ==========
+$petnest-text-primary: #4A3528;   // 主文字 - 深棕
+$petnest-text-secondary: #8A7563; // 次要文字 - 灰棕
+$petnest-text-placeholder: #B8A99A; // 占位文字
+$petnest-border: #E5DCD3;         // 边框色
+$petnest-divider: #EDE7DF;        // 分割线
+$petnest-bg-page: #F8F4F0;        // 页面背景
+$petnest-bg-card: #FFFFFF;        // 卡片背景
+$petnest-bg-hover: #F5EBE3;       // 悬停背景
+
+// ========== 侧边栏配色 ==========
+$petnest-sidebar-bg: #B8653A;         // 侧边栏背景 - 主品牌棕
+$petnest-sidebar-text: #FFEEE5;       // 侧边栏文字 - 浅色
+$petnest-sidebar-text-active: #FFFFFF; // 激活文字 - 纯白
+$petnest-sidebar-hover: #A35630;      // 悬停背景 - 深棕
+$petnest-sidebar-active: #8F4A28;     // 激活背景 - 更深棕
+
+// ========== 圆角 ==========
+$petnest-radius-sm: 6px;
+$petnest-radius-md: 12px;
+$petnest-radius-lg: 16px;
+$petnest-radius-xl: 20px;
+
+// ========== 阴影 ==========
+$petnest-shadow-sm: 0 2px 8px rgba(184, 101, 58, 0.08);
+$petnest-shadow-md: 0 4px 16px rgba(184, 101, 58, 0.12);
+$petnest-shadow-lg: 0 8px 24px rgba(184, 101, 58, 0.16);
+
+// ========== 间距 ==========
+$petnest-spacing-xs: 4px;
+$petnest-spacing-sm: 8px;
+$petnest-spacing-md: 16px;
+$petnest-spacing-lg: 24px;
+$petnest-spacing-xl: 32px;
+
+// ========== Element Plus 主题覆盖 ==========
+$--color-primary: $petnest-primary;
+$--color-success: $petnest-success;
+$--color-warning: $petnest-warning;
+$--color-danger: $petnest-danger;
+$--color-info: $petnest-info;
+
+// 侧边栏配置
+$base-sidebar-width: 220px;
+$base-sidebar-hide-width: 64px;
+$fixed-header-height: 56px;
+$fixed-tags-view-height: 40px;
+
+$base-menu-background: $petnest-sidebar-bg;
+$base-menu-color: $petnest-sidebar-text;
+$base-menu-color-active: $petnest-sidebar-text-active;
+$base-sub-menu-background: $petnest-sidebar-bg;
+$base-sub-menu-hover: $petnest-sidebar-hover;
+$base-menu-background-active: $petnest-sidebar-active;
+
+// 导出供 JS 使用
+:export {
+  primaryColor: $petnest-primary;
+  primaryBg: $petnest-primary-bg;
+  availableColor: $petnest-available;
+  reservedColor: $petnest-reserved;
+  occupiedColor: $petnest-occupied;
+  alertColor: $petnest-alert;
+  sidebarBg: $petnest-sidebar-bg;
+}

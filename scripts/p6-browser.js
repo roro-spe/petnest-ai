@@ -1,0 +1,11 @@
+async page => {
+ page.setDefaultTimeout(15000);await page.setViewportSize({width:1366,height:900})
+ await page.goto('http://127.0.0.1:28083/');await page.getByLabel('员工账号').fill('admin');await page.getByPlaceholder('密码').fill('admin123');await page.getByRole('button',{name:'登录',exact:true}).click()
+ await page.getByRole('navigation', { name: '员工菜单' }).getByRole('link', { name: '评估与知识库' }).click()
+ const ai=page.locator('section.ai');await ai.getByLabel('评估订单').locator('option').nth(1).waitFor({state:'attached'});await ai.getByLabel('评估订单').selectOption(await ai.getByLabel('评估订单').locator('option').nth(1).getAttribute('value'));await ai.getByRole('button',{name:'生成评估建议'}).click();const draft=ai.locator('article').filter({hasText:'DRAFT'}).first();await draft.getByLabel('评估摘要').fill('已核对禁忌，按店员确认计划照护');const [review]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/review')),draft.getByRole('button',{name:'核对并采用评估'}).click()]);if(review.status()!==200)throw Error('Review failed')
+ const ctx=await page.context().browser().newContext({viewport:{width:390,height:844}});try{const owner=await ctx.newPage();await owner.goto('http://127.0.0.1:28084/');await owner.locator('uni-input input').first().fill('user');await owner.locator('uni-input input[type=password]').fill('user123');await owner.getByText('登录本地演示',{exact:true}).click();await owner.locator('.owner-greeting .arrival-action').click();const chat=owner.locator('.chat');await chat.locator('uni-input input').fill('如何退订？');await chat.getByText('发送问题',{exact:true}).click();await chat.getByText('本地规则演示',{exact:true}).waitFor();await chat.getByText('依据：预约取消 v2 第1节',{exact:true}).waitFor();await owner.locator('.owner-nav [data-tab=profile]').click();await Promise.all([owner.waitForResponse(r=>r.url().endsWith('/auth/logout')&&r.status()===204),owner.getByText('退出',{exact:true}).click()]);await chat.waitFor({state:'detached'});}catch(e){console.error('Owner diagnostics:',await (await ctx.pages()[0]).locator('body').innerText());throw e}finally{await ctx.close()}
+ // 退出管理端，避免浏览器会话残留导致后续会话数断言失败（与 p5/p7 浏览器脚本一致）。
+ await page.getByRole('button',{name:'退出',exact:true}).click();await page.getByRole('button',{name:'登录',exact:true}).waitFor()
+ return 'PASS: assessment review and cited owner chat'
+}
+

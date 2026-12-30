@@ -1,0 +1,38 @@
+services:
+  vector-redis:
+    image: ${PETNEST_VECTOR_REDIS_IMAGE:-redis/redis-stack-server:latest}
+    networks: [backend]
+    environment:
+      REDIS_ARGS: "--appendonly yes"
+    volumes:
+      - ${PETNEST_DATA}/vector-redis:/data
+  mysql:
+    volumes:
+      - ${PETNEST_DATA}/mysql:/var/lib/mysql
+  redis:
+    volumes:
+      - ${PETNEST_DATA}/redis:/data
+  server:
+    image: eclipse-temurin:17-jre
+    environment:
+      SPRING_PROFILES_INCLUDE: ${SPRING_PROFILES_INCLUDE:-}
+      SPRING_CONFIG_IMPORT: optional:configtree:/run/petnest-iot/
+      IOT_AMQP_URL: ${IOT_AMQP_URL:-}
+      IOT_AMQP_QUEUE: ${IOT_AMQP_QUEUE:-}
+      PETNEST_IOT_AMQP_DESKTOP_ALLOWED_QUEUE: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_QUEUE:-}
+      PETNEST_IOT_AMQP_DESKTOP_ALLOWED_URL: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_URL:-}
+      PETNEST_IOT_AMQP_DESKTOP_ALLOWED_DEVICE: ${PETNEST_IOT_AMQP_DESKTOP_ALLOWED_DEVICE:-}
+      VECTOR_URL: ${VECTOR_URL:-redis://vector-redis:6379}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    user: "10001"
+    entrypoint: ["java", "-jar", "/app/petnest.jar"]
+    volumes:
+      - ${PETNEST_DATA}/app/petnest.jar:/app/petnest.jar:ro
+      - ${PETNEST_DATA}/iot:/run/petnest-iot:ro
+  web:
+    image: ${PETNEST_NGINX:-nginx:alpine}
+    volumes:
+      - ./docker/nginx-demo.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${PETNEST_DATA}/app/admin:/srv/admin:ro
+      - ${PETNEST_DATA}/app/owner:/srv/owner:ro

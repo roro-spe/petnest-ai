@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/dist
+**/target
+**/.env*
+**/*.log
+prompts
+local-data
+**/local-data
+**/.qa-*
+**/.room-simulator-*
+**/vite.config.js.timestamp-*
+**/*.hprof
+**/*.pid
+**/.idea
+

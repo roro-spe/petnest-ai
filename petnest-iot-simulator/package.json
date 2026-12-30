@@ -1,0 +1,12 @@
+{
+  "name": "room-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "control": "node src/cli.mjs",
+    "test": "node --test test/http.test.mjs test/simulator.test.mjs"
+  }
+}

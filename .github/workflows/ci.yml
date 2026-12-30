@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: petnest-server/pom.xml
+      - name: Run Maven verify
+        run: mvn -s petnest-server/.mvn/settings.xml -B -ntp -f petnest-server/pom.xml verify
+
+  admin-web:
+    name: Admin web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: petnest-admin/package-lock.json
+      - name: Install dependencies
+        working-directory: petnest-admin
+        run: npm ci --no-audit --no-fund
+      - name: Build admin
+        working-directory: petnest-admin
+        run: npm run build
+
+  owner-mini:
+    name: Owner H5 and mini program build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: petnest-mini/package-lock.json
+      - name: Install dependencies
+        working-directory: petnest-mini
+        run: npm ci --no-audit --no-fund
+      - name: Build H5
+        working-directory: petnest-mini
+        run: npm run build:h5
+      - name: Build WeChat mini program
+        working-directory: petnest-mini
+        run: npm run build:mp-weixin
+
+  demo-data:
+    name: Demo data scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run demo data unit tests
+        run: python -m unittest discover -s scripts/demo-data -p "test_*.py" -v
+      - name: Syntax check Node scripts
+        run: |
+          for file in scripts/*.mjs scripts/*.cjs; do
+            node --check "$file"
+          done
+
+  demo-data-integration:
+    name: Demo data integration
+    runs-on: ubuntu-latest
+    needs: backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: petnest_demo
+          MYSQL_USER: petnest_demo
+          MYSQL_PASSWORD: petnest_demo
+          MYSQL_ROOT_PASSWORD: petnest_root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -upetnest_demo -ppetnest_demo"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: petnest-server/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build backend jar
+        run: mvn -s petnest-server/.mvn/settings.xml -B -ntp -f petnest-server/pom.xml -pl petnest-admin -am package -DskipTests
+      - name: Start backend with demo profile
+        env:
+          SPRING_PROFILES_ACTIVE: demo
+          SERVER_PORT: '18080'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: petnest_demo
+          DB_USER: petnest_demo
+          DB_PASSWORD: petnest_demo
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+        run: |
+          nohup java -jar petnest-server/petnest-admin/target/petnest-admin-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/petnest-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/petnest-server.pid"
+      - name: Wait for backend and demo seed
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/api/v1/health >/dev/null 2>&1 \
+              && curl -fsS -o /dev/null -X POST http://127.0.0.1:18080/api/v1/auth/staff/login \
+                   -H 'Content-Type: application/json' \
+                   -d '{"username":"admin","password":"admin123"}' 2>/dev/null; then
+              echo "backend and demo seed ready after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/petnest-server.log"
+          exit 1
+      - name: Install MySQL client
+        run: |
+          command -v mysql >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y mysql-client)
+      - name: Seed and repair demo data
+        run: |
+          python scripts/demo-data/seed_business_data.py --out "$RUNNER_TEMP/business-data.sql"
+          MYSQL_PWD=petnest_demo mysql -h 127.0.0.1 -P 3306 -upetnest_demo petnest_demo < "$RUNNER_TEMP/business-data.sql"
+          python scripts/demo-data/seed_health_data.py --out "$RUNNER_TEMP/health-data.sql"
+          MYSQL_PWD=petnest_demo mysql -h 127.0.0.1 -P 3306 -upetnest_demo petnest_demo < "$RUNNER_TEMP/health-data.sql"
+          python scripts/demo-data/repair_demo_data.py --out "$RUNNER_TEMP/repair-demo-data.sql"
+          MYSQL_PWD=petnest_demo mysql -h 127.0.0.1 -P 3306 -upetnest_demo petnest_demo < "$RUNNER_TEMP/repair-demo-data.sql"
+      - name: Verify demo data and key flows
+        run: python scripts/demo-data/verify_demo_data.py --admin-url http://127.0.0.1:18080 --owner-url http://127.0.0.1:18080
+      - name: Show backend log on failure
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/petnest-server.log"
+
+  iot-simulator:
+    name: IoT simulator tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run simulator tests
+        working-directory: petnest-iot-simulator
+        run: npm test

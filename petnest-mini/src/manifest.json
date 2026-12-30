@@ -1,0 +1,28 @@
+{
+    "name" : "宠栖智联",
+    "appid" : "__UNI__F55F8C8",
+    "description" : "宠物寄养平台主人端",
+    "versionName" : "0.1.0",
+    "versionCode" : "1",
+    "vueVersion" : "3",
+    "h5" : {
+        "router" : {
+            "mode" : "hash"
+        },
+        "devServer" : {
+            "port" : 5174,
+            "proxy" : {
+                "/api" : {
+                    "target" : "http://127.0.0.1:8080",
+                    "changeOrigin" : true
+                }
+            }
+        }
+    },
+    "mp-weixin" : {
+        "appid" : "touristappid",
+        "setting" : {
+            "urlCheck" : false
+        }
+    }
+}

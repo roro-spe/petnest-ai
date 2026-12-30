@@ -1,0 +1,6 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+  <mirrors>
+    <!-- 使用与旧全局镜像相同的 ID 覆盖其 HTTP 地址。 -->
+    <mirror><id>alimaven</id><mirrorOf>central</mirrorOf><url>https://maven.aliyun.com/repository/public</url></mirror>
+  </mirrors>
+</settings>

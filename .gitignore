@@ -1,0 +1,31 @@
+# Build output and dependencies
+**/target/
+**/node_modules/
+**/dist/
+**/unpackage/
+*.log
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+**/application-local.yml
+**/application-local.yaml
+# Local editor and runtime data
+.idea/
+.vscode/
+.DS_Store
+coverage/
+local-data/
+.qa-*/
+.room-simulator-*/
+vite.config.js.timestamp-*
+*.hprof
+*.pid
+# Python
+__pycache__/
+*.pyc

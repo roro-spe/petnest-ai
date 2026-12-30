@@ -1,0 +1,39 @@
+// 主题色变量（与 pn-tokens.css 一一对应，SCSS 侧保留十六进制供 Element 菜单/组件变量消费）
+// 品牌房卡蓝 brand-600 #26369E / brand-700 #20308F / brand-900 #1B2A7E
+// 墨字 ink-900 #151A2D / ink-600 #474D68；功能色 success #1C7A4E warning #B26A12 danger #C93B2A info #44508F
+
+$base-sidebar-width: 228px;
+$base-sidebar-hide-width: 64px;
+$fixed-header-height: 50px;
+$fixed-tags-view-height: 34px;
+$fixed-header-z-index: 30;
+
+$base-menu-background: #1B2A7E;
+$base-menu-light-color: #474D68;
+$base-logo-light-title-color: #151A2D;
+$base-sub-menu-background: #1B2A7E;
+$base-sub-menu-hover: #20308F;
+
+$--color-primary: #26369E;
+$--color-success: #1C7A4E;
+$--color-warning: #B26A12;
+$--color-danger: #C93B2A;
+$--color-info: #44508F;
+
+// 遗留 ruoyi 组件类颜色常量（按 pn-tokens 映射，仅样式取值）
+$--color-main: #26369E;
+$--color-link: #26369E;
+$--color-border: #D6D2C2;
+$--color-bk14: #F2F0E8;
+$base--color-bk2: #474D68;
+$base-color-bk4: #656B86;
+$base-logo-title-color: #151A2D;
+$base-menu-color-active: #F8F6EF;
+$base-menu-light-background: #1B2A7E;
+$red: #C93B2A;
+$pink: #C93B2A;
+$blue: #44508F;
+$light-blue: #D9DCF5;
+$green: #1C7A4E;
+$tiffany: #1C7A4E;
+$yellow: #B26A12;
